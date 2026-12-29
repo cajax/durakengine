@@ -32,6 +32,27 @@ func (g *Game) getAttacker() (int, *Player) {
 	return 0, nil
 }
 
+// Awaiting returns the players whose action is required for play to continue.
+// The defender must answer unbeaten cards. Otherwise only the main attacker
+// must act, either to open the turn or to end the attack. Throw-ins are optional.
+// No player is awaited before the game starts or after it ends.
+func (g *Game) Awaiting() []*Player {
+	if !g.inProgress() {
+		return nil
+	}
+
+	var player *Player
+	if g.table.HasUnbeatenCards() {
+		_, player = g.GetDefender()
+	} else {
+		_, player = g.getAttacker()
+	}
+	if player == nil {
+		return nil
+	}
+	return []*Player{player}
+}
+
 // GetNeighborAttackers returns up to 2 neighbors of defender. One each side
 //
 // Empty unless throw-ins are allowed by OptionThrowIn
